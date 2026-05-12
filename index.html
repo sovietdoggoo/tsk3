@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NovaMind AI — The Future of Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --c0:#02000a;
+    --accent:#6c3de8;
+    --accent2:#00e5ff;
+    --accent3:#a855f7;
+    --glass:rgba(255,255,255,0.035);
+    --glass-border:rgba(255,255,255,0.07);
+    --text:#f0ecff;
+    --muted:#7a7399;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--c0);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;cursor:none;}
+
+  /* CURSOR */
+  #cursor{position:fixed;z-index:9999;pointer-events:none;width:5px;height:5px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);transition:transform .15s,opacity .2s;mix-blend-mode:difference;}
+  #cursor-ring{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1px solid rgba(108,61,232,.5);border-radius:50%;transform:translate(-50%,-50%);}
+  #cursor.big{transform:translate(-50%,-50%) scale(3);}
+
+  /* CANVAS */
+  #bg{position:fixed;inset:0;z-index:0;pointer-events:all;}
+
+  /* ZOOM LABEL */
+  #zoom-label{
+    position:fixed;bottom:2.5rem;right:2.5rem;z-index:200;
+    background:rgba(2,0,10,.7);backdrop-filter:blur(12px);
+    border:1px solid var(--glass-border);border-radius:100px;
+    padding:.4rem 1rem;font-size:.7rem;letter-spacing:.1em;
+    color:var(--muted);pointer-events:none;
+    opacity:0;transition:opacity .4s;
+  }
+  #zoom-label.show{opacity:1;}
+  #zoom-label em{color:var(--accent2);font-style:normal;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.25rem 3rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;transition:all .5s;}
+  nav.scrolled{background:rgba(2,0,10,.8);backdrop-filter:blur(24px);border-color:var(--glass-border);}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;background:linear-gradient(135deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em;}
+  .nav-links{display:flex;gap:2.5rem;list-style:none;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.875rem;transition:color .2s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:1px;background:var(--accent2);transform:scaleX(0);transition:transform .25s;}
+  .nav-links a:hover{color:#fff;}
+  .nav-links a:hover::after{transform:scaleX(1);}
+  .nav-cta{background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;color:#fff;padding:.55rem 1.4rem;border-radius:100px;font-size:.82rem;font-weight:500;cursor:none;animation:pulse-btn 3s infinite;transition:transform .2s;}
+  .nav-cta:hover{transform:scale(1.04);}
+  @keyframes pulse-btn{0%,100%{box-shadow:0 0 0 0 rgba(108,61,232,.4);}50%{box-shadow:0 0 0 10px rgba(108,61,232,0);}}
+
+  /* SECTIONS */
+  section{position:relative;z-index:1;}
+
+  /* HERO */
+  #hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7rem 2rem 3rem;pointer-events:none;}
+  .hero-chip{pointer-events:all;display:inline-flex;align-items:center;gap:.45rem;background:rgba(108,61,232,.12);border:1px solid rgba(108,61,232,.25);border-radius:100px;padding:.3rem .9rem;font-size:.75rem;letter-spacing:.08em;color:var(--accent2);margin-bottom:1.8rem;opacity:0;animation:fadeUp .7s .3s forwards;}
+  .hero-chip i{width:5px;height:5px;background:var(--accent2);border-radius:50%;animation:blink 2s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+  h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.8rem,7.5vw,6.5rem);line-height:.93;letter-spacing:-.04em;margin-bottom:1.4rem;}
+  h1 .line{overflow:hidden;display:block;}
+  h1 .line span{display:block;opacity:0;transform:translateY(100%);}
+  h1 .line:nth-child(1) span{animation:slideUp .9s .5s cubic-bezier(.16,1,.3,1) forwards;}
+  h1 .line:nth-child(2) span{animation:slideUp .9s .65s cubic-bezier(.16,1,.3,1) forwards;}
+  h1 .line:nth-child(3) span{animation:slideUp .9s .8s cubic-bezier(.16,1,.3,1) forwards;}
+  .grad{background:linear-gradient(135deg,#fff 20%,var(--accent2) 55%,var(--accent3) 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero-sub{font-size:clamp(.9rem,1.8vw,1.15rem);color:var(--muted);max-width:520px;line-height:1.75;margin-bottom:2.25rem;opacity:0;animation:fadeUp .7s 1s forwards;}
+  .hero-btns{pointer-events:all;display:flex;gap:.85rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .7s 1.1s forwards;}
+  .btn-p{background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;color:#fff;padding:.8rem 2rem;border-radius:100px;font-size:.95rem;font-weight:500;cursor:none;transition:transform .2s,box-shadow .2s;}
+  .btn-p:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(108,61,232,.35);}
+  .btn-g{background:transparent;border:1px solid var(--glass-border);color:#fff;padding:.8rem 2rem;border-radius:100px;font-size:.95rem;font-weight:500;cursor:none;transition:border-color .2s,transform .2s;}
+  .btn-g:hover{border-color:rgba(255,255,255,.25);transform:translateY(-2px);}
+  .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--muted);font-size:.65rem;letter-spacing:.14em;opacity:0;animation:fadeIn 1s 2s forwards;}
+  .scroll-bar{width:1px;height:44px;background:linear-gradient(to bottom,var(--accent2),transparent);animation:spulse 2.2s ease-in-out infinite;}
+  @keyframes spulse{0%,100%{opacity:1;transform:scaleY(1);}50%{opacity:.3;transform:scaleY(.5);}}
+  .hover-tip{font-size:.62rem;color:rgba(122,115,153,.5);letter-spacing:.1em;margin-top:.3rem;}
+
+  /* MARQUEE */
+  .mq-wrap{border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);padding:1.1rem 0;overflow:hidden;}
+  .mq-track{display:inline-flex;gap:3rem;animation:mq 28s linear infinite;font-size:.8rem;letter-spacing:.1em;color:var(--muted);white-space:nowrap;}
+  .mq-track em{color:var(--accent2);font-style:normal;}
+  @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* CONTENT SECTIONS */
+  .section-wrap{max-width:1080px;margin:0 auto;padding:7rem 2rem;}
+  .s-label{font-size:.7rem;letter-spacing:.16em;color:var(--accent2);text-transform:uppercase;margin-bottom:.9rem;}
+  .s-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,3.5vw,3rem);line-height:1.06;letter-spacing:-.03em;margin-bottom:1.4rem;}
+  .s-body{color:var(--muted);line-height:1.8;font-size:.9rem;}
+  .s-body p+p{margin-top:.9rem;}
+
+  /* ABOUT GRID */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:2.2rem;}
+  .stat-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:1.1rem 1.25rem;transition:border-color .3s,transform .3s;}
+  .stat-card:hover{border-color:rgba(108,61,232,.35);transform:translateY(-3px);}
+  .stat-n{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat-l{font-size:.75rem;color:var(--muted);margin-top:.2rem;}
+  .about-vis{position:relative;height:380px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,rgba(108,61,232,.08),rgba(0,229,255,.04));border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;}
+  .orb{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(108,61,232,.35) 0%,transparent 70%);animation:flt 6s ease-in-out infinite;}
+  .orb-s{position:absolute;border-radius:50%;animation:flt 4s ease-in-out infinite reverse;}
+  .orb-s:nth-child(2){width:70px;height:70px;top:22%;right:18%;background:radial-gradient(circle,rgba(0,229,255,.3) 0%,transparent 70%);}
+  .orb-s:nth-child(3){width:45px;height:45px;bottom:22%;left:17%;animation-delay:-2s;background:radial-gradient(circle,rgba(168,85,247,.4) 0%,transparent 70%);}
+  @keyframes flt{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+
+  /* SERVICES */
+  .srv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
+  .srv-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;padding:1.75rem;position:relative;overflow:hidden;transition:transform .3s,border-color .3s;}
+  .srv-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -10%,rgba(108,61,232,.1),transparent 65%);opacity:0;transition:opacity .4s;}
+  .srv-card:hover{transform:translateY(-6px);border-color:rgba(108,61,232,.35);}
+  .srv-card:hover::before{opacity:1;}
+  .srv-ico{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,rgba(108,61,232,.25),rgba(0,229,255,.15));border:1px solid rgba(108,61,232,.25);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.1rem;}
+  .srv-t{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:.6rem;}
+  .srv-d{color:var(--muted);font-size:.82rem;line-height:1.7;}
+  .srv-tag{display:inline-block;margin-top:1.1rem;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.18);border-radius:100px;padding:.18rem .7rem;font-size:.7rem;color:var(--accent2);letter-spacing:.05em;}
+
+  /* STATS */
+  #stats{border-top:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);background:linear-gradient(180deg,transparent,rgba(108,61,232,.05),transparent);}
+  .ctr-grid{max-width:860px;margin:0 auto;padding:5rem 2rem;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center;}
+  .ctr-n{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,3.5vw,2.8rem);background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .ctr-l{color:var(--muted);font-size:.8rem;margin-top:.35rem;}
+
+  /* TESTIMONIALS */
+  #testimonials{padding:7rem 2rem;overflow:hidden;}
+  .testi-wrap{max-width:1080px;margin:0 auto 3rem;}
+  .t-track{display:flex;gap:1.25rem;animation:mq-slow 32s linear infinite;width:max-content;}
+  @keyframes mq-slow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .t-card{width:320px;flex-shrink:0;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;padding:1.5rem;}
+  .t-stars{color:var(--accent2);font-size:.82rem;margin-bottom:.9rem;}
+  .t-q{color:rgba(240,236,255,.75);font-size:.82rem;line-height:1.72;margin-bottom:1.3rem;font-style:italic;}
+  .t-auth{display:flex;align-items:center;gap:.65rem;}
+  .t-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;font-family:'Syne',sans-serif;}
+  .t-name{font-weight:600;font-size:.8rem;}
+  .t-role{color:var(--muted);font-size:.72rem;}
+
+  /* CTA */
+  #cta{padding:9rem 2rem;text-align:center;position:relative;overflow:hidden;}
+  #cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:350px;border-radius:50%;background:radial-gradient(ellipse,rgba(108,61,232,.15) 0%,transparent 70%);pointer-events:none;}
+
+  footer{border-top:1px solid var(--glass-border);padding:2.25rem 3rem;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.78rem;}
+
+  /* REVEAL */
+  .rv{opacity:0;transform:translateY(36px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1);}
+  .rv.on{opacity:1;transform:translateY(0);}
+  .d1{transition-delay:.1s;} .d2{transition-delay:.2s;} .d3{transition-delay:.3s;} .d4{transition-delay:.4s;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  @media(max-width:768px){
+    nav{padding:1rem 1.25rem;} .nav-links{display:none;}
+    .about-grid{grid-template-columns:1fr;gap:2.5rem;}
+    .srv-grid{grid-template-columns:1fr;}
+    .ctr-grid{grid-template-columns:repeat(2,1fr);}
+    footer{flex-direction:column;gap:1rem;text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg"></canvas>
+<div id="zoom-label">✦ <em id="zl-name">Andromeda Cluster</em> — hover to explore</div>
+
+<nav id="nav">
+  <div class="logo">NovaMind AI</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#stats">Impact</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+  </ul>
+  <button class="nav-cta">Get Early Access</button>
+</nav>
+
+<section id="hero">
+  <div class="hero-chip"><i></i> The Next Generation of AI</div>
+  <h1>
+    <span class="line"><span>Intelligence</span></span>
+    <span class="line"><span class="grad">Redefined.</span></span>
+    <span class="line"><span>Unleashed.</span></span>
+  </h1>
+  <p class="hero-sub">NovaMind AI gives your organization cognitive superpowers — automating complexity, surfacing insight, and amplifying human creativity at scale.</p>
+  <div class="hero-btns">
+    <button class="btn-p">Start for free</button>
+    <button class="btn-g">Watch demo ↗</button>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-bar"></div>
+    <span>SCROLL</span>
+    <span class="hover-tip">✦ HOVER GALAXIES TO ZOOM</span>
+  </div>
+</section>
+
+<div class="mq-wrap">
+  <div class="mq-track">
+    NEURAL PROCESSING &nbsp;·&nbsp; <em>DEEP SPACE AI</em> &nbsp;·&nbsp;
+    REAL-TIME INFERENCE &nbsp;·&nbsp; <em>MULTIMODAL</em> &nbsp;·&nbsp;
+    AUTONOMOUS AGENTS &nbsp;·&nbsp; <em>GALAXY-SCALE DATA</em> &nbsp;·&nbsp;
+    ZERO-LATENCY API &nbsp;·&nbsp; <em>PRIVACY-FIRST</em> &nbsp;·&nbsp;
+    NEURAL PROCESSING &nbsp;·&nbsp; <em>DEEP SPACE AI</em> &nbsp;·&nbsp;
+    REAL-TIME INFERENCE &nbsp;·&nbsp; <em>MULTIMODAL</em> &nbsp;·&nbsp;
+    AUTONOMOUS AGENTS &nbsp;·&nbsp; <em>GALAXY-SCALE DATA</em> &nbsp;·&nbsp;
+    ZERO-LATENCY API &nbsp;·&nbsp; <em>PRIVACY-FIRST</em> &nbsp;·&nbsp;
+  </div>
+</div>
+
+<section id="about"><div class="section-wrap about-grid">
+  <div>
+    <p class="s-label rv">Who we are</p>
+    <h2 class="s-title rv d1">We build minds,<br/><span class="grad">not just models.</span></h2>
+    <div class="s-body rv d2">
+      <p>NovaMind AI was founded on a simple belief: artificial intelligence should augment the full spectrum of human potential — not replace it.</p>
+      <p>From autonomous document processing to real-time decision engines, our platform handles the cognitive heavy lifting so your team can focus on what only humans can do.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card rv d2"><div class="stat-n" data-target="97" data-suffix="%">0</div><div class="stat-l">Accuracy rate</div></div>
+      <div class="stat-card rv d3"><div class="stat-n" data-target="10" data-suffix="k+">0</div><div class="stat-l">Active teams</div></div>
+      <div class="stat-card rv d3"><div class="stat-n" data-target="40" data-suffix="ms">0</div><div class="stat-l">Avg inference</div></div>
+      <div class="stat-card rv d4"><div class="stat-n" data-target="99.9" data-suffix="%">0</div><div class="stat-l">Uptime SLA</div></div>
+    </div>
+  </div>
+  <div class="about-vis rv d2"><div class="orb"></div><div class="orb-s"></div><div class="orb-s"></div></div>
+</div></section>
+
+<section id="services"><div class="section-wrap">
+  <div style="text-align:center;margin-bottom:3.5rem">
+    <p class="s-label rv">What we offer</p>
+    <h2 class="s-title rv d1">Built for <span class="grad">the real world</span></h2>
+  </div>
+  <div class="srv-grid">
+    <div class="srv-card rv d1"><div class="srv-ico">🧠</div><div class="srv-t">Neural Reasoning</div><div class="srv-d">Multi-step logical inference across structured and unstructured data. Handles ambiguity the way senior analysts do.</div><span class="srv-tag">LLM + RAG</span></div>
+    <div class="srv-card rv d2"><div class="srv-ico">⚡</div><div class="srv-t">Real-time Processing</div><div class="srv-d">Stream-based inference engine with sub-50ms latency. Deploy on-premise or in our globally distributed cloud.</div><span class="srv-tag">Edge-ready</span></div>
+    <div class="srv-card rv d3"><div class="srv-ico">🔮</div><div class="srv-t">Predictive Analytics</div><div class="srv-d">Forecast outcomes, detect anomalies, and surface hidden patterns in time-series and tabular datasets.</div><span class="srv-tag">AutoML</span></div>
+    <div class="srv-card rv d1"><div class="srv-ico">🌐</div><div class="srv-t">Multimodal Understanding</div><div class="srv-d">Process text, images, audio, and documents in unified pipelines. No stitching separate models together.</div><span class="srv-tag">Vision + NLP</span></div>
+    <div class="srv-card rv d2"><div class="srv-ico">🤖</div><div class="srv-t">Autonomous Agents</div><div class="srv-d">Deploy agents that plan, execute, and self-correct across tools, APIs, and browsers — with full audit trails.</div><span class="srv-tag">Agentic AI</span></div>
+    <div class="srv-card rv d3"><div class="srv-ico">🔒</div><div class="srv-t">Privacy-first Security</div><div class="srv-d">Zero data retention by default. SOC 2 Type II certified. Deploy in air-gapped environments.</div><span class="srv-tag">Enterprise</span></div>
+  </div>
+</div></section>
+
+<section id="stats"><div class="ctr-grid">
+  <div class="rv"><div class="ctr-n" data-target="4.2" data-suffix="B+">0</div><div class="ctr-l">API calls monthly</div></div>
+  <div class="rv d1"><div class="ctr-n" data-target="180" data-suffix="+">0</div><div class="ctr-l">Countries served</div></div>
+  <div class="rv d2"><div class="ctr-n" data-target="3200" data-suffix="+">0</div><div class="ctr-l">Enterprise clients</div></div>
+  <div class="rv d3"><div class="ctr-n" data-target="99" data-suffix="%">0</div><div class="ctr-l">Customer retention</div></div>
+</div></section>
+
+<section id="testimonials">
+  <div class="testi-wrap"><p class="s-label rv">What people say</p><h2 class="s-title rv d1">Loved by <span class="grad">builders worldwide</span></h2></div>
+  <div style="overflow:hidden"><div class="t-track" id="ttrack"></div></div>
+</section>
+
+<section id="cta"><div style="max-width:700px;margin:0 auto;position:relative;z-index:1">
+  <p class="s-label rv" style="justify-content:center;display:block;text-align:center">Ready to begin?</p>
+  <h2 class="s-title rv d1" style="text-align:center">The future runs on<br/><span class="grad">NovaMind.</span></h2>
+  <p class="rv d2" style="text-align:center;color:var(--muted);line-height:1.75;margin-bottom:2.2rem">Join thousands of teams building the impossible. Free tier — no credit card required.</p>
+  <div class="hero-btns rv d3"><button class="btn-p">Get started free</button><button class="btn-g">Talk to sales ↗</button></div>
+</div></section>
+
+<footer>
+  <div class="logo">NovaMind AI</div>
+  <span>© 2025 NovaMind AI, Inc.</span>
+  <div style="display:flex;gap:1.5rem">
+    <a href="#" style="color:var(--muted);text-decoration:none">Privacy</a>
+    <a href="#" style="color:var(--muted);text-decoration:none">Terms</a>
+    <a href="#" style="color:var(--muted);text-decoration:none">Contact</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================================================================
+   PURE PIXEL SPACE — no meshes, only Points & lines
+   ================================================================ */
+const W=window.innerWidth, H=window.innerHeight;
+const canvas=document.getElementById('bg');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W,H);
+renderer.setClearColor(0x000000,0);
+
+const scene=new THREE.Scene();
+const CAM_Z=5;
+const camera=new THREE.PerspectiveCamera(60,W/H,.01,800);
+camera.position.set(0,0,CAM_Z);
+
+/* ---- CIRCLE SPRITE for glowing points ---- */
+function makeCircleTex(r=32,glow=true){
+  const s=r*2; const c=document.createElement('canvas'); c.width=c.height=s;
+  const ctx=c.getContext('2d');
+  if(glow){
+    const g=ctx.createRadialGradient(r,r,0,r,r,r);
+    g.addColorStop(0,'rgba(255,255,255,1)');
+    g.addColorStop(.25,'rgba(255,255,255,.8)');
+    g.addColorStop(.6,'rgba(255,255,255,.2)');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,s,s);
+  } else {
+    ctx.beginPath(); ctx.arc(r,r,r*.5,0,Math.PI*2);
+    ctx.fillStyle='white'; ctx.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+const dotTex=makeCircleTex(32,true);
+const sharpTex=makeCircleTex(16,false);
+
+/* ---- BACKGROUND STAR FIELD ---- */
+function buildStarField(){
+  const N=5500;
+  const pos=new Float32Array(N*3);
+  const col=new Float32Array(N*3);
+  const sz=new Float32Array(N);
+  const palettes=[
+    [1,1,1],[.7,.82,1],[1,.92,.72],[.6,.7,1],[1,.85,.6],[.85,.93,1]
+  ];
+  for(let i=0;i<N;i++){
+    const spread=140;
+    pos[i*3]=(Math.random()-.5)*spread;
+    pos[i*3+1]=(Math.random()-.5)*spread;
+    pos[i*3+2]=(Math.random()-.5)*spread*.4-30;
+    const p=palettes[Math.floor(Math.random()*palettes.length)];
+    const br=.3+Math.random()*.7;
+    col[i*3]=p[0]*br; col[i*3+1]=p[1]*br; col[i*3+2]=p[2]*br;
+    sz[i]=Math.random()<.015 ? Math.random()*4+3 : Math.random()*1.8+.5;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+  const m=new THREE.PointsMaterial({
+    vertexColors:true,map:dotTex,transparent:true,opacity:.9,
+    size:.08,sizeAttenuation:true,depthWrite:false,alphaTest:.01,
+    blending:THREE.AdditiveBlending
+  });
+  return new THREE.Points(g,m);
+}
+const starField=buildStarField();
+scene.add(starField);
+
+/* ---- GALAXY CLUSTERS ---- */
+const GALAXY_DEFS=[
+  {name:'Vela Drift',   cx:-4.2, cy:1.1,  cz:-1,   arms:3, N:2800, spin:5.5, radius:2.2, colors:['#a78bfa','#60a5fa','#f472b6','#fff'], tilt:.3},
+  {name:'Cygnus Spiral',cx:4,    cy:-.8,  cz:-1.5, arms:4, N:3200, spin:4.8, radius:2.6, colors:['#34d399','#60a5fa','#a78bfa','#fff'], tilt:-.22},
+  {name:'Orion Haze',   cx:-.5,  cy:-3.2, cz:-2,   arms:2, N:1800, spin:6.2, radius:1.8, colors:['#fb923c','#fbbf24','#f87171','#fff'], tilt:.5},
+  {name:'Perseus Veil', cx:-6.5, cy:-1.5, cz:-3,   arms:3, N:2200, spin:5.0, radius:2.0, colors:['#818cf8','#38bdf8','#e879f9','#fff'], tilt:-.35},
+  {name:'Lyra Cloud',   cx:6.5,  cy:2.0,  cz:-2.5, arms:3, N:2400, spin:5.8, radius:2.1, colors:['#4ade80','#a3e635','#34d399','#fff'], tilt:.18},
+];
+
+function hexToRGB(hex){
+  const r=parseInt(hex.slice(1,3),16)/255;
+  const g=parseInt(hex.slice(3,5),16)/255;
+  const b=parseInt(hex.slice(5,7),16)/255;
+  return [r,g,b];
+}
+
+function buildGalaxy(def){
+  const {N,arms,spin,radius,colors,tilt}=def;
+  const pos=new Float32Array(N*3);
+  const col=new Float32Array(N*3);
+  const sz=new Float32Array(N);
+  const parsedColors=colors.map(hexToRGB);
+
+  for(let i=0;i<N;i++){
+    const t=Math.pow(Math.random(),.9);
+    const r=t*radius;
+    const arm=Math.floor(Math.random()*arms);
+    const armBase=(arm/arms)*Math.PI*2;
+    const angle=armBase+t*spin+(Math.random()-.5)*.7;
+    const spread=(.08+.18*(1-t))*r;
+    const x=Math.cos(angle)*r+(Math.random()-.5)*spread;
+    const z=Math.sin(angle)*r+(Math.random()-.5)*spread;
+    const y=(Math.random()-.5)*spread*.6;
+    pos[i*3]=x; pos[i*3+1]=y; pos[i*3+2]=z;
+
+    /* color: pick based on position */
+    const ci=Math.floor(t*( parsedColors.length-1));
+    const ci2=Math.min(ci+1,parsedColors.length-1);
+    const blend=t*(parsedColors.length-1)-ci;
+    const c0=parsedColors[ci], c1=parsedColors[ci2];
+    const bright=.4+Math.random()*.6;
+    col[i*3]  =(c0[0]*(1-blend)+c1[0]*blend)*bright;
+    col[i*3+1]=(c0[1]*(1-blend)+c1[1]*blend)*bright;
+    col[i*3+2]=(c0[2]*(1-blend)+c1[2]*blend)*bright;
+
+    /* size: core brighter + bigger */
+    sz[i]= t<.15 ? Math.random()*3+1.5 : Math.random()*1.8+.4;
+  }
+
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setAttribute('size',new THREE.BufferAttribute(sz,1));
+  const m=new THREE.PointsMaterial({
+    vertexColors:true,map:dotTex,transparent:true,opacity:.88,
+    size:.065,sizeAttenuation:true,depthWrite:false,alphaTest:.005,
+    blending:THREE.AdditiveBlending
+  });
+  const pts=new THREE.Points(g,m);
+  pts.rotation.x=tilt;
+  pts.position.set(def.cx,def.cy,def.cz);
+  pts.userData={galaxyDef:def, baseOpacity:.88, hovered:false};
+  return pts;
+}
+
+const galaxies=GALAXY_DEFS.map(def=>{
+  const pts=buildGalaxy(def);
+  scene.add(pts);
+  return pts;
+});
+
+/* ---- STARDUST HALOS (loose dust around each galaxy) ---- */
+GALAXY_DEFS.forEach(def=>{
+  const N=600;
+  const pos=new Float32Array(N*3);
+  const col=new Float32Array(N*3);
+  const [r,g,b]=hexToRGB(def.colors[0]);
+  for(let i=0;i<N;i++){
+    const theta=Math.random()*Math.PI*2;
+    const phi=Math.acos(2*Math.random()-1);
+    const rr=def.radius*(1+Math.random()*1.4);
+    pos[i*3]=rr*Math.sin(phi)*Math.cos(theta);
+    pos[i*3+1]=rr*Math.sin(phi)*Math.sin(theta)*.25;
+    pos[i*3+2]=rr*Math.cos(phi);
+    const br=.08+Math.random()*.18;
+    col[i*3]=r*br; col[i*3+1]=g*br; col[i*3+2]=b*br;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const mat=new THREE.PointsMaterial({
+    vertexColors:true,map:dotTex,transparent:true,opacity:.6,
+    size:.05,sizeAttenuation:true,depthWrite:false,alphaTest:.005,
+    blending:THREE.AdditiveBlending
+  });
+  const halo=new THREE.Points(geo,mat);
+  halo.position.set(def.cx,def.cy,def.cz);
+  halo.rotation.x=def.tilt;
+  scene.add(halo);
+});
+
+/* ---- SPARKLING TWINKLING STARS ---- */
+const SPARKLE_N = 320;
+const sparkPos  = new Float32Array(SPARKLE_N * 3);
+const sparkCol  = new Float32Array(SPARKLE_N * 3);
+const sparkSz   = new Float32Array(SPARKLE_N);
+const sparkBase = new Float32Array(SPARKLE_N); // base brightness per star
+const sparkPhase= new Float32Array(SPARKLE_N); // individual phase offset
+const sparkSpeed= new Float32Array(SPARKLE_N); // individual twinkle speed
+const sparkPalette = [
+  [1,1,1],[.7,.85,1],[1,.92,.65],[.65,.75,1],[1,.75,.55],[.8,1,1],[1,.6,.9]
+];
+for(let i=0;i<SPARKLE_N;i++){
+  sparkPos[i*3]   = (Math.random()-.5)*28;
+  sparkPos[i*3+1] = (Math.random()-.5)*16;
+  sparkPos[i*3+2] = (Math.random()-.5)*4 - 1;
+  const p = sparkPalette[Math.floor(Math.random()*sparkPalette.length)];
+  sparkCol[i*3]=p[0]; sparkCol[i*3+1]=p[1]; sparkCol[i*3+2]=p[2];
+  sparkBase[i]  = .4 + Math.random()*.6;
+  sparkPhase[i] = Math.random()*Math.PI*2;
+  sparkSpeed[i] = 1.2 + Math.random()*3.5;
+  sparkSz[i]    = Math.random()<.08 ? Math.random()*5+3 : Math.random()*2.5+1;
+}
+const sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos,3));
+sparkGeo.setAttribute('color',    new THREE.BufferAttribute(sparkCol,3));
+sparkGeo.setAttribute('size',     new THREE.BufferAttribute(sparkSz,1));
+const sparkMat = new THREE.PointsMaterial({
+  vertexColors:true, map:dotTex, transparent:true, opacity:1,
+  size:.11, sizeAttenuation:true, depthWrite:false, alphaTest:.005,
+  blending:THREE.AdditiveBlending
+});
+const sparkles = new THREE.Points(sparkGeo, sparkMat);
+scene.add(sparkles);
+
+/* ---- COMETS ---- */
+const TAIL=70;
+const NUM_COMETS=7;
+const comets=[];
+
+/* Large soft glow texture for comet head */
+function makeHeadTex(){
+  const s=128; const c=document.createElement('canvas'); c.width=c.height=s;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(.15,'rgba(255,255,255,.95)');
+  g.addColorStop(.4,'rgba(200,220,255,.5)');
+  g.addColorStop(.75,'rgba(100,140,255,.12)');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,s,s);
+  return new THREE.CanvasTexture(c);
+}
+const headTex = makeHeadTex();
+
+function spawnComet(){
+  const side = Math.random()<.5;
+  const sx   = side ? -15-Math.random()*3 : 15+Math.random()*3;
+  const sy   = (Math.random()-.5)*10;
+  const speed= .028 + Math.random()*.022;
+  const vx   = (side?1:-1)*speed*(0.85+Math.random()*.3);
+  const vy   = (Math.random()-.5)*.007;
+
+  const hues = [[.82,.94,1],[1,1,.72],[1,.72,.48],[.7,1,1],[.85,.7,1],[.6,1,.75]];
+  const hue  = hues[Math.floor(Math.random()*hues.length)];
+
+  /* HEAD — two layers: large soft glow + tight bright core */
+  function makeLayer(tex, sz, op){
+    const p=new Float32Array(3);
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(p,3));
+    const m=new THREE.PointsMaterial({
+      color:new THREE.Color(hue[0],hue[1],hue[2]),
+      map:tex, size:sz, transparent:true, opacity:op,
+      depthWrite:false, blending:THREE.AdditiveBlending, alphaTest:.005
+    });
+    const pts=new THREE.Points(g,m);
+    scene.add(pts);
+    return {pts,pos:p};
+  }
+  const glow = makeLayer(headTex, .85, .9);   // soft outer halo
+  const core = makeLayer(dotTex,  .28, 1.0);  // bright core
+
+  /* TAIL — gradient point strip */
+  const tailPos=new Float32Array(TAIL*3);
+  const tailCol=new Float32Array(TAIL*3);
+  const tailGeo=new THREE.BufferGeometry();
+  tailGeo.setAttribute('position',new THREE.BufferAttribute(tailPos,3));
+  tailGeo.setAttribute('color',   new THREE.BufferAttribute(tailCol,3));
+  const tailMat=new THREE.PointsMaterial({
+    vertexColors:true, map:dotTex, size:.09, sizeAttenuation:true,
+    transparent:true, opacity:1, depthWrite:false,
+    blending:THREE.AdditiveBlending, alphaTest:.005
+  });
+  const tail=new THREE.Points(tailGeo,tailMat);
+  scene.add(tail);
+
+  /* DUST — wide wispy cloud behind tail */
+  const dustPos=new Float32Array(TAIL*3);
+  const dustCol=new Float32Array(TAIL*3);
+  const dustGeo=new THREE.BufferGeometry();
+  dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+  dustGeo.setAttribute('color',   new THREE.BufferAttribute(dustCol,3));
+  const dustMat=new THREE.PointsMaterial({
+    vertexColors:true, map:dotTex, size:.06, sizeAttenuation:true,
+    transparent:true, opacity:.7, depthWrite:false,
+    blending:THREE.AdditiveBlending, alphaTest:.005
+  });
+  const dust=new THREE.Points(dustGeo,dustMat);
+  scene.add(dust);
+
+  /* SPARKLE DEBRIS — tiny bright motes scattered from tail */
+  const debrisN=18;
+  const debrisPos=new Float32Array(debrisN*3);
+  const debrisGeo=new THREE.BufferGeometry();
+  debrisGeo.setAttribute('position',new THREE.BufferAttribute(debrisPos,3));
+  const debrisMat=new THREE.PointsMaterial({
+    color:new THREE.Color(hue[0],hue[1],hue[2]),
+    map:dotTex, size:.18, transparent:true, opacity:.9,
+    depthWrite:false, blending:THREE.AdditiveBlending, alphaTest:.005
+  });
+  const debris=new THREE.Points(debrisGeo,debrisMat);
+  scene.add(debris);
+
+  const history=[];
+  for(let k=0;k<TAIL;k++) history.push({x:sx,y:sy,z:0});
+
+  return {glow,core,tail,tailGeo,tailPos,tailCol,
+          dust,dustGeo,dustPos,dustCol,
+          debris,debrisGeo,debrisPos,debrisMat,
+          history, x:sx,y:sy,z:0, vx,vy, hue};
+}
+
+for(let i=0;i<NUM_COMETS;i++){
+  const c=spawnComet();
+  c.x += (i/NUM_COMETS-.5)*20;   // spread starts across screen
+  comets.push(c);
+}
+
+/* ---- HOVER / ZOOM ---- */
+const raycaster=new THREE.Raycaster();
+raycaster.params.Points.threshold=0.28;
+const mouseNDC=new THREE.Vector2(-9999,-9999);
+let hoveredGalaxy=null;
+
+/* Fixed home camera used ONLY for raycasting — keeps hit zone
+   the same size regardless of how far the real camera has zoomed in */
+const homeCam=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,.01,800);
+homeCam.position.set(0,0,CAM_Z);
+homeCam.lookAt(0,0,0);
+
+const camPos=new THREE.Vector3(0,0,CAM_Z);
+const camLookAt=new THREE.Vector3(0,0,0);
+const camTargetPos=new THREE.Vector3(0,0,CAM_Z);
+const camTargetLook=new THREE.Vector3(0,0,0);
+
+const zoomLabel=document.getElementById('zoom-label');
+const zlName=document.getElementById('zl-name');
+
+let mxRaw=0,myRaw=0;
+document.addEventListener('mousemove',e=>{
+  mxRaw=e.clientX; myRaw=e.clientY;
+  mouseNDC.x=(e.clientX/window.innerWidth)*2-1;
+  mouseNDC.y=-(e.clientY/window.innerHeight)*2+1;
+});
+let scrollY=0;
+window.addEventListener('scroll',()=>{scrollY=window.scrollY;});
+
+/* ---- ANIMATE ---- */
+let tick=0;
+function animate(){
+  requestAnimationFrame(animate);
+  tick+=.007;
+
+  /* Slow star drift */
+  starField.rotation.y+=.00005;
+  starField.rotation.x+=.000025;
+
+  /* Galaxy rotation */
+  galaxies.forEach((g,i)=>{
+    g.rotation.y+=.0003*(i%2===0?1:-1);
+    /* pulse brightness on hover */
+    const m=g.material;
+    if(g.userData.hovered){
+      m.opacity=Math.min(m.opacity+.02,1.0);
+    } else {
+      m.opacity=Math.max(m.opacity-.015,.88);
+    }
+  });
+
+  /* Sparkle twinkle */
+  for(let i=0;i<SPARKLE_N;i++){
+    const t2=tick*sparkSpeed[i]+sparkPhase[i];
+    const brightness=sparkBase[i]*(0.3+0.7*Math.abs(Math.sin(t2)));
+    sparkCol[i*3]  =brightness*(sparkCol[i*3]  >0.9?1:sparkCol[i*3]);
+    // just modulate size for twinkle effect
+    sparkSz[i]=sparkBase[i]*(Math.random()<.003?3.5:1)*(0.4+0.6*Math.abs(Math.sin(t2)));
+  }
+  sparkGeo.attributes.size.needsUpdate=true;
+
+  /* Comet update */
+  comets.forEach(c=>{
+    c.x+=c.vx; c.y+=c.vy;
+    c.history.unshift({x:c.x,y:c.y,z:0});
+    if(c.history.length>TAIL) c.history.pop();
+
+    /* glow + core head */
+    c.glow.pos[0]=c.x; c.glow.pos[1]=c.y; c.glow.pos[2]=0;
+    c.core.pos[0]=c.x; c.core.pos[1]=c.y; c.core.pos[2]=0;
+    c.glow.pts.geometry.attributes.position.needsUpdate=true;
+    c.core.pts.geometry.attributes.position.needsUpdate=true;
+
+    /* tail + dust */
+    for(let k=0;k<TAIL;k++){
+      const h=c.history[k]||{x:c.x,y:c.y,z:0};
+      const fade=1-k/TAIL;
+      const fadeSq=fade*fade*fade;
+      c.tailPos[k*3]=h.x; c.tailPos[k*3+1]=h.y; c.tailPos[k*3+2]=0;
+      c.tailCol[k*3]=c.hue[0]*fadeSq; c.tailCol[k*3+1]=c.hue[1]*fadeSq; c.tailCol[k*3+2]=c.hue[2]*fadeSq;
+
+      const jitter=.07*(k/TAIL);
+      c.dustPos[k*3]=h.x+(Math.random()-.5)*jitter;
+      c.dustPos[k*3+1]=h.y+(Math.random()-.5)*jitter*.5;
+      c.dustPos[k*3+2]=0;
+      c.dustCol[k*3]=c.hue[0]*.3*fade; c.dustCol[k*3+1]=c.hue[1]*.3*fade; c.dustCol[k*3+2]=c.hue[2]*.3*fade;
+    }
+    c.tailGeo.attributes.position.needsUpdate=true;
+    c.tailGeo.attributes.color.needsUpdate=true;
+    c.dustGeo.attributes.position.needsUpdate=true;
+    c.dustGeo.attributes.color.needsUpdate=true;
+
+    /* debris sparkles scattered along tail */
+    const debN=c.debrisPos.length/3;
+    for(let k=0;k<debN;k++){
+      const hi=Math.floor(Math.random()*Math.min(30,c.history.length));
+      const h=c.history[hi]||{x:c.x,y:c.y,z:0};
+      const spread=.18*(hi/TAIL);
+      c.debrisPos[k*3]  =h.x+(Math.random()-.5)*spread;
+      c.debrisPos[k*3+1]=h.y+(Math.random()-.5)*spread*.5;
+      c.debrisPos[k*3+2]=0;
+    }
+    c.debris.material.opacity=.5+Math.sin(tick*4)*0.3;
+    c.debrisGeo.attributes.position.needsUpdate=true;
+
+    /* wrap */
+    if(c.x>17||c.x<-17||c.y>11||c.y<-11){
+      const side=Math.random()<.5;
+      c.x=side?-15:15; c.y=(Math.random()-.5)*9;
+      c.vx=(side?1:-1)*(.028+Math.random()*.022);
+      c.vy=(Math.random()-.5)*.007;
+      const hues=[[.82,.94,1],[1,1,.72],[1,.72,.48],[.7,1,1],[.85,.7,1],[.6,1,.75]];
+      c.hue=hues[Math.floor(Math.random()*hues.length)];
+      const col=new THREE.Color(c.hue[0],c.hue[1],c.hue[2]);
+      c.glow.pts.material.color.set(col);
+      c.core.pts.material.color.set(col);
+      c.debris.material.color.set(col);
+      c.history.forEach(h=>{h.x=c.x;h.y=c.y;h.z=0;});
+    }
+  });
+
+  /* Hover detection (only on background canvas) */
+  if(scrollY<window.innerHeight){
+    raycaster.setFromCamera(mouseNDC,homeCam);
+    const hits=raycaster.intersectObjects(galaxies);
+    if(hits.length>0){
+      const hit=hits[0].object;
+      if(hoveredGalaxy!==hit){
+        if(hoveredGalaxy) hoveredGalaxy.userData.hovered=false;
+        hoveredGalaxy=hit;
+        hoveredGalaxy.userData.hovered=true;
+        const gp=hit.position;
+        /* Zoom in — stop ~1.8 units from galaxy centre */
+        const dir=new THREE.Vector3().subVectors(camPos,gp).normalize();
+        camTargetPos.copy(gp).addScaledVector(dir,1.8);
+        camTargetLook.copy(gp);
+        zlName.textContent=hit.userData.galaxyDef.name;
+        zoomLabel.classList.add('show');
+
+        /* cursor big */
+        document.getElementById('cursor').classList.add('big');
+      }
+    } else {
+      if(hoveredGalaxy){
+        hoveredGalaxy.userData.hovered=false;
+        hoveredGalaxy=null;
+        camTargetPos.set(0,0,CAM_Z);
+        camTargetLook.set(0,0,0);
+        zoomLabel.classList.remove('show');
+        document.getElementById('cursor').classList.remove('big');
+      }
+    }
+  }
+
+  /* Camera lerp */
+  camPos.lerp(camTargetPos,.05);
+  camLookAt.lerp(camTargetLook,.05);
+
+  camera.position.copy(camPos);
+  if(!hoveredGalaxy){
+    /* gentle mouse parallax */
+    camera.position.x+=(mxRaw/window.innerWidth-.5)*.5;
+    camera.position.y+=-(myRaw/window.innerHeight-.5)*.35;
+    camera.position.y-=scrollY*.0018;
+  }
+  camera.lookAt(camLookAt);
+
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  homeCam.aspect=window.innerWidth/window.innerHeight;
+  homeCam.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+/* ================================================================
+   UI SCRIPTS
+   ================================================================ */
+/* Cursor */
+const cur=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  rx+=(e.clientX-rx)*.12; ry+=(e.clientY-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+});
+(function animRing(){
+  requestAnimationFrame(animRing);
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  rx+=(mxRaw-rx)*.11; ry+=(myRaw-ry)*.11;
+})();
+
+/* Nav */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>50));
+
+/* Scroll reveal */
+const revObs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('on');}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>revObs.observe(el));
+
+/* Counters */
+function animCtr(el){
+  const target=parseFloat(el.dataset.target);
+  const suffix=el.dataset.suffix||'';
+  const isFloat=String(target).includes('.');
+  const s=performance.now();
+  (function step(now){
+    const p=Math.min((now-s)/1800,1);
+    const e=1-Math.pow(1-p,4);
+    el.textContent=(isFloat?(target*e).toFixed(1):Math.round(target*e))+suffix;
+    if(p<1)requestAnimationFrame(step);
+  })(s);
+}
+const cObs=new IntersectionObserver(e=>e.forEach(x=>{
+  if(x.isIntersecting&&!x.target.dataset.done){x.target.dataset.done=1;animCtr(x.target);}
+}),{threshold:.5});
+document.querySelectorAll('[data-target]').forEach(el=>cObs.observe(el));
+
+/* Testimonials */
+const tData=[
+  {name:"Priya Anand",role:"CTO, Scale Ventures",color:"#6c3de8",q:"NovaMind cut our data processing pipeline from 4 days to 40 minutes. We had to rebuild our SLAs — they were too conservative."},
+  {name:"Marcus Chen",role:"Head of AI, Meridian",color:"#00e5ff",q:"The agent framework is the most reliable I've used. It doesn't hallucinate actions. That alone is worth the price."},
+  {name:"Leila Nouri",role:"Founder, Optima Labs",color:"#a855f7",q:"We replaced three vendors with NovaMind's reasoning engine. The ROI was visible in the first month."},
+  {name:"James O'Brien",role:"VP Eng, Lattice Cloud",color:"#3b82f6",q:"Air-gap deployment with full feature parity — nobody else offers that. The privacy model is exceptional."},
+  {name:"Sana Kapoor",role:"Data Director, Nadir",color:"#10b981",q:"Tables, scanned PDFs, hand-drawn diagrams — the multimodal pipeline handles our document chaos beautifully."},
+  {name:"David Reeves",role:"CEO, Apex Systems",color:"#f59e0b",q:"Switching to NovaMind was the best infrastructure decision we made in 2024. Every team asked for more."},
+];
+const track=document.getElementById('ttrack');
+[...tData,...tData].forEach(t=>{
+  const i=t.name.split(' ').map(n=>n[0]).join('');
+  track.innerHTML+=`<div class="t-card"><div class="t-stars">★★★★★</div><p class="t-q">"${t.q}"</p><div class="t-auth"><div class="t-av" style="background:${t.color}20;color:${t.color};border:1px solid ${t.color}40">${i}</div><div><div class="t-name">${t.name}</div><div class="t-role">${t.role}</div></div></div></div>`;
+});
+</script>
+</body>
+</html>
